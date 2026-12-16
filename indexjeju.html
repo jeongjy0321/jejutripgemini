@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제주도 3박 4일 가족여행 플래너 (2026.12.18 ~ 12.21)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tab-active { background-color: #0f766e; color: #ffffff; border-color: #0f766e; }
+    .tab-inactive { background-color: #ffffff; color: #475569; border-color: #cbd5e1; }
+    .rain-highlight { border-left: 4px solid #2563eb; background-color: #eff6ff; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-6 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 text-xs font-semibold tracking-wide uppercase bg-teal-600 rounded-full mb-2">JEJU FAMILY TRIP PLANNER</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">제주도 3박 4일 가족여행 상세 일정표</h1>
+          <p class="text-slate-300 text-sm mt-1">2026년 12월 18일(금) ~ 12월 21일(월) · 성인 2명 + 만 3세 남아 + 8개월 여아</p>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button id="rainToggleBtn" onclick="toggleRainMode()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white transition flex items-center gap-1.5 shadow">
+            <span>☔ 우천 시 대체 코스 강조: OFF</span>
+          </button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-700 hover:bg-slate-600 text-white transition">
+            🖨️ 인쇄 / PDF 저장
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6 text-slate-900">
+        <div class="bg-white rounded-xl p-3.5 shadow-sm">
+          <div class="text-xs font-bold text-teal-700">🚗 렌터카 (GV80)</div>
+          <div class="text-sm font-bold mt-1">12/19(토) 08:30 수령</div>
+          <div class="text-xs text-slate-500">12/21(월) 15:00 반납 · 카시트 2개 장착</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-sm">
+          <div class="text-xs font-bold text-amber-600">🏨 1일차 숙소 (12/18)</div>
+          <div class="text-sm font-bold mt-1">제주갤럭시호텔 (제주시)</div>
+          <div class="text-xs text-slate-500">공항 10분 · 동문시장 및 배달/도보 식사</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-sm">
+          <div class="text-xs font-bold text-indigo-600">🏡 2~3일차 숙소 (12/19~21)</div>
+          <div class="text-sm font-bold mt-1">안덕 윤성의 숙소 (2박)</div>
+          <div class="text-xs text-slate-500">서남부 주요 관광지 5~15분 거리 거점</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-sm">
+          <div class="text-xs font-bold text-rose-600">🍼 필수 체크 포인트</div>
+          <div class="text-sm font-bold mt-1">2일차 12:30 마미포유</div>
+          <div class="text-xs text-slate-500">이유식 픽업(보냉백) · 전 식당 안매운 메뉴</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-6">
+    <!-- Filter Tabs -->
+    <div class="flex flex-wrap gap-2 mb-6 no-print" id="dayTabs">
+      <button onclick="filterDay('all')" data-day="all" class="tab-btn tab-active px-4 py-2 rounded-lg text-sm font-bold border transition">전체 일정 (4일)</button>
+      <button onclick="filterDay('day1')" data-day="day1" class="tab-btn tab-inactive px-4 py-2 rounded-lg text-sm font-bold border transition">1일차 (12/18 제주시)</button>
+      <button onclick="filterDay('day2')" data-day="day2" class="tab-btn tab-inactive px-4 py-2 rounded-lg text-sm font-bold border transition">2일차 (12/19 애월·협재·안덕)</button>
+      <button onclick="filterDay('day3')" data-day="day3" class="tab-btn tab-inactive px-4 py-2 rounded-lg text-sm font-bold border transition">3일차 (12/20 안덕 집중)</button>
+      <button onclick="filterDay('day4')" data-day="day4" class="tab-btn tab-inactive px-4 py-2 rounded-lg text-sm font-bold border transition">4일차 (12/21 표선·공항)</button>
+      <button onclick="filterDay('rain')" data-day="rain" class="tab-btn tab-inactive px-4 py-2 rounded-lg text-sm font-bold border transition">☔ 비 올 때 실내 코스</button>
+      <button onclick="filterDay('food')" data-day="food" class="tab-btn tab-inactive px-4 py-2 rounded-lg text-sm font-bold border transition">🍚 아이 동반 식당 모음</button>
+      <button onclick="filterDay('check')" data-day="check" class="tab-btn tab-inactive px-4 py-2 rounded-lg text-sm font-bold border transition">✅ 준비물 체크리스트</button>
+    </div>
+
+    <!-- Schedule Container -->
+    <div id="scheduleContainer" class="space-y-8"></div>
+
+    <!-- Rain Guide Section -->
+    <section id="rainSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-xl font-bold text-blue-800 mb-1">☔ 우천 시 경로별 실내 대체 관광지 가이드</h2>
+      <p class="text-sm text-slate-500 mb-4">비 예보 시 동선 이탈 없이 바로 전환 가능한 실내 위주 대안입니다.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-blue-50 text-blue-900 border-b border-blue-200">
+              <th class="p-3 font-bold">일자/권역</th>
+              <th class="p-3 font-bold">기존 일정</th>
+              <th class="p-3 font-bold">추천 실내 대체지</th>
+              <th class="p-3 font-bold">운영시간</th>
+              <th class="p-3 font-bold">아이(3세/8개월) 적합 포인트</th>
+            </tr>
+          </thead>
+          <tbody id="rainTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Food Section -->
+    <section id="foodSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-xl font-bold text-amber-800 mb-1">🍚 권역별 아이 동반 식당 리스트 (안 매운 메뉴 보유)</h2>
+      <p class="text-sm text-slate-500 mb-4">만 3세 남아 식사 메뉴와 8개월 여아 케어 동선을 고려해 엄선했습니다.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="foodCards"></div>
+    </section>
+
+    <!-- Checklist Section -->
+    <section id="checkSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">✅ 가족 맞춤형 여행 준비물 체크리스트</h2>
+          <p class="text-sm text-slate-500">체크 상태는 현재 브라우저(LocalStorage)에 자동 저장됩니다.</p>
+        </div>
+        <button onclick="resetChecks()" class="text-xs px-3 py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold">초기화</button>
+      </div>
+      <div class="space-y-2.5" id="checklistContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    const itineraryData = [
+      {
+        id: 'day1',
+        title: '1일차 · 12월 18일 (금) — 제주 도착 & 동문시장 야시장',
+        subtitle: '렌터카 수령 전날로 택시·도보 이동을 최소화하고 숙소 인근에서 편하게 휴식합니다.',
+        items: [
+          { time: '17:00 ~ 18:00', badge: '체크인', badgeColor: 'bg-slate-700', place: '제주국제공항 → 제주갤럭시호텔', area: '제주시 용담', desc: '공항에서 택시 약 10분 이동 후 체크인. 8개월 여아 수유 및 짐 정리.', move: '택시 10분', rain: '동일 (실내 체크인)', isRainIndoor: true },
+          { time: '18:00 ~ 19:30', badge: '필수코스', badgeColor: 'bg-teal-600', place: '제주동문시장', area: '제주시 이도1동', desc: '호텔에서 택시 약 10분. 전체 아케이드 지붕형 실내 시장이라 날씨 영향 없음. 3세 남아 간식(오메기떡, 감귤주스) 및 저녁 먹거리 포장.', move: '택시 10분 / 1시간', rain: '전 구간 지붕형 실내 시장 (우천 최적)', isRainIndoor: true },
+          { time: '19:30 ~ 21:00', badge: '저녁식사', badgeColor: 'bg-amber-600', place: '숙소 배달 또는 식당민남매 · 용담밭담', area: '제주시 용담', desc: '① [배달 추천] 동문시장 포장음식 + 배달앱(전복죽, 순살후라이드, 고기국수)으로 객실 내 편한 식사 ② [외식 시] 호텔 도보 1~5분 거리 식당민남매·용담밭담(사골 고기국수/백반) 이용.', move: '도보 1~5분', rain: '배달 또는 도보 1분 이동', isRainIndoor: true }
+        ]
+      },
+      {
+        id: 'day2',
+        title: '2일차 · 12월 19일 (토) — GV80 수령, 애월·협재, 이유식 픽업 & 크리스마스 마켓',
+        subtitle: '오전 08:30 렌터카 픽업 후 12:30 마미포유 방문 동선을 기준으로 서부 해안을 따라 안덕 숙소로 이동합니다.',
+        items: [
+          { time: '08:30 ~ 09:30', badge: '렌터카', badgeColor: 'bg-indigo-600', place: '렌터카 하우스 (제네시스 GV80 수령)', area: '제주시', desc: '08:30 정시 수령, 외관 확인 및 3세 남아·8개월 여아 카시트 2개 후석 장착.', move: '수령/장착 50분', rain: '실내 픽업장 이용', isRainIndoor: false },
+          { time: '09:40 ~ 11:40', badge: '필수코스', badgeColor: 'bg-teal-600', place: '아르떼 키즈파크 제주', area: '애월읍', desc: '미디어아트 결합 대형 실내 키즈파크. 3세 남아 신체활동 최적, 수유실·기저귀교환대 완비로 8개월 아기 케어 수월.', move: '차량 20분 / 2시간', rain: '100% 실내 키즈파크 (우천 최적)', isRainIndoor: true },
+          { time: '12:10 ~ 12:40', badge: '필수방문', badgeColor: 'bg-rose-600', place: '마미포유 이유식', area: '제주시 해안동', desc: '12:30경 방문해 2~3일차 동안 8개월 여아가 먹을 이유식 수령(보냉백·아이스팩 지참 권장).', move: '차량 20분 / 20분', rain: '드라이브 픽업', isRainIndoor: false },
+          { time: '13:00 ~ 14:10', badge: '점심식사', badgeColor: 'bg-amber-600', place: '더애월 본점 또는 장인의집 애월본점', area: '애월읍', desc: '더애월(돈가스·함박스테이크) 또는 장인의집 애월본점(4색 만두전골 백탕·안매운 육수) 중 선택.', move: '차량 15분 / 1시간', rain: '실내 식당', isRainIndoor: false },
+          { time: '14:40 ~ 16:00', badge: '필수코스', badgeColor: 'bg-teal-600', place: '보롬사진관 협재점 & 협재해변', area: '한림읍 협재', desc: '협재보롬사진관 가족 스냅 촬영 후 협재해변 산책. 바람이 강하면 촬영 직후 실내 카페로 이동.', move: '차량 25분 / 1시간20분', rain: '스튜디오 실내 촬영 후 아르떼뮤지엄 또는 실내카페 이동', isRainIndoor: false },
+          { time: '16:40 ~ 17:50', badge: '필수코스', badgeColor: 'bg-teal-600', place: '바이나흐튼 크리스마스 박물관', area: '안덕면 서광리', desc: '12월 연말 분위기 가득한 크리스마스 마켓 및 박물관 관람(18:00 마감 전 입장 필수).', move: '차량 35분 / 1시간', rain: '실내 박물관 전시 및 소품샵 관람', isRainIndoor: false },
+          { time: '18:00 ~ 19:30', badge: '저녁식사', badgeColor: 'bg-amber-600', place: '안덕식당 또는 삼거리농원 제주점', area: '안덕면', desc: '안덕식당(보말죽·순한 보말칼국수) 또는 삼거리농원(직원이 구워주는 흑돼지 구이 + 된장국).', move: '차량 5~10분 / 1시간', rain: '실내 식당', isRainIndoor: false },
+          { time: '19:40 ~', badge: '숙소입실', badgeColor: 'bg-slate-700', place: '안덕 윤성의 숙소 (에어비앤비 1박차)', area: '안덕면', desc: '체크인 후 마미포유 이유식 냉장 보관 및 아이들 취침.', move: '차량 10분', rain: '숙소 휴식', isRainIndoor: false }
+        ]
+      },
+      {
+        id: 'day3',
+        title: '3일차 · 12월 20일 (일) — 동백꽃·감귤체험·뽀로로테마파크·돌코리숲',
+        subtitle: '방문할 필수 관광지가 모두 안덕면에 밀집해 있어 차량 이동이 5~15분 내외로 매우 여유롭습니다.',
+        items: [
+          { time: '09:30 ~ 11:30', badge: '필수코스', badgeColor: 'bg-teal-600', place: '카멜리아 힐', area: '안덕면 상창리', desc: '12월 동백꽃 절정 시기. 유모차 이동이 가능한 평탄한 산책로 위주로 가족사진 촬영.', move: '차량 15분 / 1시간40분', rain: '세계자동차&피아노 박물관 (3세 남아 자동차 테마)', isRainIndoor: false },
+          { time: '11:45 ~ 13:00', badge: '점심식사', badgeColor: 'bg-amber-600', place: '제주할망밥상 산방산본점 또는 애월연어 안덕점', area: '안덕면', desc: '제주할망밥상(고등어구이·성게미역국) 또는 애월연어 안덕점(우동·돈가스·유부초밥) 이용.', move: '차량 10분 / 1시간', rain: '실내 식당', isRainIndoor: false },
+          { time: '13:15 ~ 14:30', badge: '필수코스', badgeColor: 'bg-teal-600', place: '어린왕자감귤밭', area: '안덕면 추사로', desc: '감귤 따기 체험 및 알파카·동물 먹이주기 체험으로 3세 남아 만족도가 높은 코스.', move: '차량 10분 / 1시간15분', rain: '피규어뮤지엄 제주 또는 K-아일랜드제주', isRainIndoor: false },
+          { time: '14:50 ~ 17:30', badge: '필수코스', badgeColor: 'bg-teal-600', place: '뽀로로&타요테마파크 제주', area: '안덕면 병악로', desc: '실내 어트랙션과 싱어롱 공연 중심 관람. 수유실·유아휴게실 완비.', move: '차량 15분 / 2시간30분', rain: '전 구역 실내 테마파크 (우천 최적)', isRainIndoor: true },
+          { time: '17:45 ~ 18:30', badge: '필수코스', badgeColor: 'bg-teal-600', place: '돌코리숲', area: '안덕면 서광리', desc: '뽀로로테마파크 인근 곶자왈 숲길 산책(18:00 운영 마감 감안해 뽀로로 관람 시간 조절 권장).', move: '차량 8분 / 45분', rain: '우천 시 생략 후 숙소 휴식 또는 실내 카페', isRainIndoor: false },
+          { time: '19:00 ~ 20:30', badge: '저녁식사', badgeColor: 'bg-amber-600', place: '안덕면 인근 식당 또는 숙소 내 저녁', area: '안덕면', desc: '전날 미방문 식당(삼거리농원/제주할망밥상) 이용 후 마지막 밤 짐 정리.', move: '차량 10분', rain: '숙소 내 식사', isRainIndoor: false }
+        ]
+      },
+      {
+        id: 'day4',
+        title: '4일차 · 12월 21일 (월) — 표선 보롬왓 & 제주공항 렌터카 반납',
+        subtitle: '오전 체크아웃 후 표선 보롬왓을 관람하고, 15:00 렌터카 반납 시간에 맞춰 공항으로 이동합니다.',
+        items: [
+          { time: '09:00 ~ 10:00', badge: '체크아웃', badgeColor: 'bg-slate-700', place: '안덕 윤성의 숙소 → 표선 보롬왓 이동', area: '안덕 → 표선', desc: 'GV80 트렁크에 짐 적재 후 중산간도로를 따라 표선 보롬왓으로 이동.', move: '차량 45~50분', rain: '드라이브 이동', isRainIndoor: false },
+          { time: '10:00 ~ 11:40', badge: '필수코스', badgeColor: 'bg-teal-600', place: '보롬왓', area: '표선면', desc: '실내 유리온실 식물원(수국/메밀/허브), 트랙터 마차 및 동물 체험. 실내 온실 규모가 커서 비가 와도 관람 가능.', move: '관람 1시간40분', rain: '보롬왓 대형 실내 유리온실 및 카페 구역 이용', isRainIndoor: true },
+          { time: '11:50 ~ 13:00', badge: '점심식사', badgeColor: 'bg-amber-600', place: '할망밥상 표선점 또는 사계바다 제주표선점', area: '표선면', desc: '할망밥상(생선구이·성게미역국) 또는 사계바다(순살 통갈치구이)로 공항 이동 전 든든한 점심.', move: '차량 10분 / 1시간', rain: '실내 식당', isRainIndoor: false },
+          { time: '13:00 ~ 15:00', badge: '반납/출발', badgeColor: 'bg-indigo-600', place: '제주공항 주유·렌터카 반납(15:00) 및 귀가', area: '표선 → 제주시', desc: '번영로 이용 공항 인근 이동(약 50분), 주유 후 15:00 GV80 반납 및 카시트 회수·탑승 수속.', move: '차량 50분 + 반납', rain: '13:00 정시 출발 권장', isRainIndoor: false }
+        ]
+      }
+    ];
+
+    const rainTableData = [
+      { area: '1일차 · 제주시', orig: '제주동문시장', alt: '제주동문시장 (그대로 진행)', hours: '08:00~21:00', point: '전 구간 지붕(아케이드) 설치로 우천 시에도 비를 맞지 않고 쇼핑·포장 가능' },
+      { area: '2일차 · 애월', orig: '아르떼 키즈파크 제주', alt: '아르떼 키즈파크 제주 (그대로 진행)', hours: '10:00~19:00', point: '100% 실내 미디어 키즈파크, 수유실 및 유아 편의시설 완비' },
+      { area: '2일차 · 애월', orig: '협재해변 야외 산책', alt: '아르떼뮤지엄 제주', hours: '10:00~20:00', point: '전 구역 평지 실내 전시관으로 유모차 이동이 쾌적하며 3세 남아 시각 자극 풍부' },
+      { area: '3일차 · 안덕', orig: '카멜리아 힐', alt: '세계자동차&피아노 박물관', hours: '09:00~18:00', point: '클래식카 실내 전시관 위주 관람으로 3세 남아 호기심 충족' },
+      { area: '3일차 · 안덕', orig: '어린왕자감귤밭', alt: '피규어뮤지엄 제주 / K-아일랜드제주', hours: '09:30~18:00', point: '캐릭터·히어로 피규어 및 실내 착시 포토존으로 비 오는 날 사진 촬영 최적' },
+      { area: '3일차 · 안덕', orig: '뽀로로&타요테마파크', alt: '뽀로로&타요테마파크 (그대로 진행)', hours: '10:00~18:00', point: '메인 놀이시설 및 공연장이 실내에 조성되어 날씨 무관 이용 가능' },
+      { area: '4일차 · 표선', orig: '보롬왓 야외초원', alt: '보롬왓 실내 유리온실 구역', hours: '09:00~18:00', point: '대형 실내 온실 식물원 내부에 꽃길과 카페가 있어 우천 시에도 꽃 관람 가능' }
+    ];
+
+    const foodListData = [
+      { area: '1일차 저녁 (제주시 용담)', name: '식당민남매 & 용담밭담', kids: '사골 고기국수(고춧가루 제외), 돔베고기, 계란찜, 공기밥', adults: '고기국수, 비빔국수, 백반 정식', tip: '갤럭시호텔 도보 1~5분 거리. 늦은 도착 시 동문시장 포장+배달 병행 추천' },
+      { area: '2일차 점심 (애월읍)', name: '더애월 본점 / 장인의집 애월본점', kids: '수제 돈가스, 함박스테이크, 4색 만두전골(백탕)', adults: '흑돼지 돈가스, 해물버섯 만두전골', tip: '더애월은 일요일 휴무이므로 토요일(2일차) 방문 적합, 아기의자 완비' },
+      { area: '2~3일차 (안덕면)', name: '안덕식당', kids: '보말죽, 순한 보말칼국수', adults: '보말칼국수, 성게국수', tip: '보말죽은 3세 남아와 8개월 여아(이유식 보조) 모두 먹이기 좋음 (일요일 오후 휴무)' },
+      { area: '2~3일차 (안덕면)', name: '제주할망밥상 산방산본점', kids: '고등어구이, 옥돔구이, 성게미역국', adults: '전복뚝배기, 갈치조림', tip: '안매운 생선구이와 미역국 정식으로 아이 반찬 걱정 없는 한식당' },
+      { area: '2~3일차 (안덕면)', name: '삼거리농원 제주점', kids: '흑돼지 소금구이, 계란찜, 맑은 된장국', adults: '제주 흑돼지 오겹살·목살', tip: '직원이 고기를 구워주어 아기 두 명을 케어하면서 식사하기 수월함' },
+      { area: '3일차 점심 (안덕면)', name: '애월연어 안덕점', kids: '우동, 돈가스, 새우튀김, 유부초밥', adults: '연어덮밥(사케동), 연어초밥', tip: '카멜리아힐·뽀로로테마파크 인근 위치 (15:00~17:00 브레이크타임 주의)' },
+      { area: '4일차 점심 (표선면)', name: '할망밥상 표선점 / 사계바다 제주표선점', kids: '통갈치구이, 고등어구이, 성게미역국', adults: '통갈치조림구이 세트, 전복뚝배기', tip: '보롬왓에서 차량 10분 거리, 공항 출발 전 마지막 식사로 최적' }
+    ];
+
+    const checklistItems = [
+      { id: 'c1', cat: '차량/안전', text: '구매한 카시트 2개 (만 3세 남아용 + 8개월 여아용) 지참 및 12/19 08:30 GV80 장착' },
+      { id: 'c2', cat: '차량/안전', text: '제1·2운전자 운전면허증 지참' },
+      { id: 'c3', cat: '8개월 여아', text: '보냉백 & 아이스팩 (2일차 12:30 마미포유 이유식 수령 후 안덕 숙소 이동용)' },
+      { id: 'c4', cat: '8개월 여아', text: '분유, 젖병, 보온병, 세정솔/세제, 이유식 스푼, 턱받이' },
+      { id: 'c5', cat: '3세 남아', text: '미끄럼방지 양말 (아르떼 키즈파크, 뽀로로테마파크 입장 필수)' },
+      { id: 'c6', cat: '3세 남아', text: '유아용 수저/포크, 식가위, 빨대컵, 휴대용 간식' },
+      { id: 'c7', cat: '외출/계절', text: '유모차(카멜리아힐/보롬왓) + 아기띠(동문시장/우천 시) + 유모차 레인커버' },
+      { id: 'c8', cat: '외출/계절', text: '12월 제주 바람 대비 방풍 패딩, 모자, 여벌 옷(기저귀·내복 넉넉히)' },
+      { id: 'c9', cat: '사전예약', text: '협재보롬사진관 촬영 예약 / 마미포유 이유식 사전 주문 확인' }
+    ];
+
+    let rainMode = false;
+
+    function renderSchedule(filterDayKey = 'all') {
+      const container = document.getElementById('scheduleContainer');
+      container.innerHTML = '';
+      const days = filterDayKey === 'all' ? itineraryData : itineraryData.filter(d => d.id === filterDayKey);
+
+      days.forEach(day => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden';
+        let itemsHtml = day.items.map(item => {
+          const highlightClass = (rainMode && item.isRainIndoor) ? 'rain-highlight' : '';
+          const rainBox = rainMode
+            ? `<div class="mt-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md px-2.5 py-1.5">☔ 비 올 때 가이드: ${item.rain}</div>`
+            : `<div class="mt-1.5 text-xs text-slate-400">☔ 우천 대안: ${item.rain}</div>`;
+
+          return `
+            <div class="p-4 sm:p-5 border-b border-slate-100 last:border-b-0 transition ${highlightClass}">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md">${item.time}</span>
+                  <span class="text-xs font-bold text-white ${item.badgeColor} px-2 py-0.5 rounded">${item.badge}</span>
+                  <h3 class="text-base font-bold text-slate-900">${item.place}</h3>
+                </div>
+                <div class="text-xs font-semibold text-slate-500 flex items-center gap-2">
+                  <span>📍 ${item.area}</span>
+                  <span>·</span>
+                  <span>⏱️ ${item.move}</span>
+                </div>
+              </div>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">${item.desc}</p>
+              ${rainBox}
+            </div>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="bg-slate-800 text-white px-5 py-4">
+            <h2 class="text-lg font-bold">${day.title}</h2>
+            <p class="text-xs text-slate-300 mt-0.5">${day.subtitle}</p>
+          </div>
+          <div>${itemsHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderRainTable() {
+      const tbody = document.getElementById('rainTableBody');
+      tbody.innerHTML = rainTableData.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold text-slate-700 whitespace-nowrap">${r.area}</td>
+          <td class="p-3 text-slate-500">${r.orig}</td>
+          <td class="p-3 font-bold text-blue-700">${r.alt}</td>
+          <td class="p-3 text-xs text-slate-600 whitespace-nowrap">${r.hours}</td>
+          <td class="p-3 text-slate-700">${r.point}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderFoodCards() {
+      const container = document.getElementById('foodCards');
+      container.innerHTML = foodListData.map(f => `
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+          <div class="text-xs font-bold text-amber-700">${f.area}</div>
+          <h3 class="text-base font-extrabold text-slate-900 mt-0.5">${f.name}</h3>
+          <div class="mt-2.5 space-y-1 text-xs">
+            <div><span class="font-bold text-teal-700">👶 아이(안매운 메뉴):</span> <span class="text-slate-700">${f.kids}</span></div>
+            <div><span class="font-bold text-slate-700">🧑 어른 메뉴:</span> <span class="text-slate-600">${f.adults}</span></div>
+            <div class="pt-1 text-slate-500">💡 ${f.tip}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      const saved = JSON.parse(localStorage.getItem('jeju_trip_checks_2026') || '{}');
+      container.innerHTML = checklistItems.map(item => {
+        const checked = saved[item.id] ? 'checked' : '';
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" ${checked} onchange="toggleCheck('${item.id}', this.checked)" class="mt-1 w-4 h-4 accent-teal-600 rounded" />
+            <div>
+              <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 mr-1.5">${item.cat}</span>
+              <span class="text-sm text-slate-800 ${checked ? 'line-through text-slate-400' : ''}">${item.text}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleCheck(id, isChecked) {
+      const saved = JSON.parse(localStorage.getItem('jeju_trip_checks_2026') || '{}');
+      saved[id] = isChecked;
+      localStorage.setItem('jeju_trip_checks_2026', JSON.stringify(saved));
+      renderChecklist();
+    }
+
+    function resetChecks() {
+      localStorage.removeItem('jeju_trip_checks_2026');
+      renderChecklist();
+    }
+
+    function filterDay(key) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.day === key) {
+          btn.classList.remove('tab-inactive');
+          btn.classList.add('tab-active');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('tab-inactive');
+        }
+      });
+
+      const sched = document.getElementById('scheduleContainer');
+      const rainSec = document.getElementById('rainSection');
+      const foodSec = document.getElementById('foodSection');
+      const checkSec = document.getElementById('checkSection');
+
+      sched.classList.add('hidden');
+      rainSec.classList.add('hidden');
+      foodSec.classList.add('hidden');
+      checkSec.classList.add('hidden');
+
+      if (key === 'rain') {
+        rainSec.classList.remove('hidden');
+      } else if (key === 'food') {
+        foodSec.classList.remove('hidden');
+      } else if (key === 'check') {
+        checkSec.classList.remove('hidden');
+      } else {
+        sched.classList.remove('hidden');
+        renderSchedule(key);
+      }
+    }
+
+    function toggleRainMode() {
+      rainMode = !rainMode;
+      const btn = document.getElementById('rainToggleBtn');
+      btn.innerHTML = rainMode
+        ? '<span>☔ 우천 시 대체 코스 강조: ON</span>'
+        : '<span>☔ 우천 시 대체 코스 강조: OFF</span>';
+      btn.className = rainMode
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition flex items-center gap-1.5 shadow'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white transition flex items-center gap-1.5 shadow';
+      const activeTab = document.querySelector('.tab-active').dataset.day;
+      if (!['rain', 'food', 'check'].includes(activeTab)) {
+        renderSchedule(activeTab);
+      }
+    }
+
+    // Init
+    renderSchedule('all');
+    renderRainTable();
+    renderFoodCards();
+    renderChecklist();
+  </script>
+</body>
+</html>
